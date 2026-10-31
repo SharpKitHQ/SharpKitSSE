@@ -15,7 +15,7 @@
             <Label HorizontalAlignment="Center" Grid.Row="0">Model File Name</Label>
             <Grid ColumnDefinitions="*,Auto" Grid.Row="1">
                 <TextBox Margin="0, 0, 10, 0" Text="{Binding ModelPath, ElementName=Root}"></TextBox>
-                <Button Grid.Column="1">Select</Button>
+                <Button Grid.Column="1" Click="SelectBtn_OnClick">Select</Button>
             </Grid>
             
             <Label Margin="0, 10, 0, 0" Grid.Row="2">Alternate Textures</Label>

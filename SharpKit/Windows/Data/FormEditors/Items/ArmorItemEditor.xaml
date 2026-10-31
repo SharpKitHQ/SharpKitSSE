@@ -7,8 +7,13 @@
                          xmlns:converters="clr-namespace:SharpKit.Converters"
                          xmlns:util="clr-namespace:SharpKit.Util"
                          xmlns:skyrim="clr-namespace:Mutagen.Bethesda.Skyrim;assembly=Mutagen.Bethesda.Skyrim"
+                         xmlns:items="clr-namespace:SharpKit.Windows.ViewModels.Data.FormEditors.Items"
                          mc:Ignorable="d"
                          Title="ArmorItemEditor" SizeToContent="Height" Width="1200">
+    
+    <Window.DataContext>
+        <items:ArmorEditorVM />
+    </Window.DataContext>
     
     <Window.Resources>
         <converters:TranslatedStringConverter x:Key="TransStringConv" />
@@ -128,21 +133,21 @@
                 <StackPanel Orientation="Vertical" Margin="0, 5, 0, 0">
                     <Label>World Model</Label>
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBox Margin="0, 0, 5, 0" Text="{Binding WorldModelMale}" IsReadOnly="True" />
+                        <TextBox Margin="0, 0, 5, 0" Text="{Binding WorldModelMale.File.GivenPath, Mode=OneWay}" IsReadOnly="True" />
                         <Button Grid.Column="1" Click="WorldModel_Male_OnClick">Edit</Button>
                     </Grid>
                     
                     <Label>Icon Image</Label>
                     <Grid ColumnDefinitions="*,Auto,Auto">
                         <TextBox Margin="0, 0, 5, 0" Grid.Column="0" VerticalAlignment="Center" IsReadOnly="True" />
-                        <Button Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
+                        <Button Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center" IsEnabled="False">Edit</Button>
                         <Border Grid.Column="2" Width="30" Height="30" Background="Gray"></Border>
                     </Grid>
             
                     <Label>Message Icon</Label>
                     <Grid ColumnDefinitions="*,Auto,Auto">
                         <TextBox  Margin="0, 0, 5, 0" Grid.Column="0" VerticalAlignment="Center" IsReadOnly="True" />
-                        <Button Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
+                        <Button IsEnabled="False" Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
                         <Border Grid.Column="2" Width="30" Height="30" Background="Gray"></Border>
                     </Grid>
                 </StackPanel>    
@@ -152,21 +157,21 @@
                 <StackPanel Orientation="Vertical" Margin="0, 5, 0, 0">
                     <Label>World Model</Label>
                     <Grid ColumnDefinitions="*,Auto">
-                        <TextBox Margin="0, 0, 5, 0" Text="{Binding WorldModelFemale}" IsReadOnly="True" />
-                        <Button Grid.Column="1">Edit</Button>
+                        <TextBox Margin="0, 0, 5, 0" Text="{Binding WorldModelFemale.File.GivenPath, Mode=OneWay}" IsReadOnly="True" />
+                        <Button Click="WorldModel_Female_OnClick" Grid.Column="1">Edit</Button>
                     </Grid>
                     
                     <Label>Icon Image</Label>
                     <Grid ColumnDefinitions="*,Auto,Auto">
                         <TextBox Margin="0, 0, 5, 0" Grid.Column="0" VerticalAlignment="Center" IsReadOnly="True" />
-                        <Button Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
+                        <Button IsEnabled="False" Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
                         <Border Grid.Column="2" Width="30" Height="30" Background="Gray"></Border>
                     </Grid>
             
                     <Label>Message Icon</Label>
                     <Grid ColumnDefinitions="*,Auto,Auto">
                         <TextBox  Margin="0, 0, 5, 0" Grid.Column="0" VerticalAlignment="Center" IsReadOnly="True" />
-                        <Button Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
+                        <Button IsEnabled="False" Grid.Column="1" Margin="0, 0, 5, 0" VerticalAlignment="Center">Edit</Button>
                         <Border Grid.Column="2" Width="30" Height="30" Background="Gray"></Border>
                     </Grid>
                 </StackPanel>

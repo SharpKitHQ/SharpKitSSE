@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.DependencyInjection;
@@ -61,7 +62,24 @@ public partial class ModelPicker : Window
 
         _pfm = App.ServiceProvider.GetRequiredService<PluginFileManager>();
 
-        ModelPath = model?.File.GivenPath;
+        if(model is not null)
+            RefreshModel(model);
+    }
+
+    private void RefreshModel(string path)
+    {
+        var model = new Model
+        {
+            File = new AssetLink<SkyrimModelAssetType>(path),
+            AlternateTextures = []
+        };
+        
+        RefreshModel(model);
+    }
+    
+    private void RefreshModel(IModelGetter model)
+    {
+        ModelPath = model.File.GivenPath;
         
         AlternateTextures.Clear();
         ProcessModel(model);
@@ -175,5 +193,30 @@ public partial class ModelPicker : Window
     {
         DialogResult = false;
         Result = null;
+    }
+
+    private void SelectBtn_OnClick(object sender, RoutedEventArgs e)
+    {
+        var dataRoot = _pfm.GetEnv().DataFolderPath;
+
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            CheckPathExists = false,
+            InitialDirectory = dataRoot,
+            Title = "Select a Model",
+            CheckFileExists = false,
+            Multiselect = false,
+            Filter = "NIF Files (*.nif)|*.nif"
+        };
+
+        if (dialog.ShowDialog() == true)
+        {
+            var relative = Path.GetRelativePath(dataRoot, dialog.FileName);
+
+            if (!File.Exists(dialog.FileName) && _fileProvider.GetFileFromAny(relative) is null)
+                return;
+            
+            RefreshModel(relative);
+        }
     }
 }
