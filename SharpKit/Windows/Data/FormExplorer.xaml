@@ -43,7 +43,16 @@
         
         <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="Gray"></GridSplitter>
         
-        <DataGrid Grid.Column="2" AutoGenerateColumns="False" ItemsSource="{Binding FilteredRows}" IsReadOnly="True" MouseDoubleClick="List_DoubleClick">
+        <DataGrid 
+            Grid.Column="2" 
+            AutoGenerateColumns="False" 
+            ItemsSource="{Binding FilteredRows}" 
+            IsReadOnly="True"
+            SelectionUnit="FullRow"
+            SelectionMode="Single"
+            PreviewMouseLeftButtonDown="DataGrid_OnPreviewMouseLeftButtonDown"
+            PreviewMouseMove="DataGrid_OnPreviewMouseMove"
+            MouseDoubleClick="List_DoubleClick">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Editor ID" Binding="{Binding EditorID}" />
                 <DataGridTextColumn Header="Form ID" Binding="{Binding FormID, Converter={StaticResource HexConv}}" />

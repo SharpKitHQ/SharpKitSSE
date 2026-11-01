@@ -8,9 +8,15 @@
              d:DesignHeight="300" d:DesignWidth="300"
              x:Name="Root">
     <GroupBox Header="Keywords" HorizontalAlignment="Stretch">
-        <ListBox x:Name="KeywordList" Margin="5" 
-                 ItemsSource="{Binding ItemsSource, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
-                 SelectionMode="Extended">
+        <ListBox 
+            x:Name="KeywordList" 
+            Margin="5" 
+            ItemsSource="{Binding ItemsSource, ElementName=Root, UpdateSourceTrigger=PropertyChanged}"
+            SelectionMode="Extended"
+            AllowDrop="True"
+            DragEnter="KeywordList_OnDragEnter"
+            DragOver="KeywordList_OnDragOver"
+            Drop="KeywordList_OnDrop">
             <ListBox.ContextMenu>
                 <ContextMenu>
                     <MenuItem Header="New" Click="New_OnClick" />

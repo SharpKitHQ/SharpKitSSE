@@ -8,9 +8,13 @@ using SharpKit.Reflection;
 using SharpKit.Util;
 using Activator = Mutagen.Bethesda.Skyrim.Activator;
 using DataGrid = System.Windows.Controls.DataGrid;
+using DataObject = System.Windows.DataObject;
+using DragDropEffects = System.Windows.DragDropEffects;
 using Key = Mutagen.Bethesda.Skyrim.Key;
 using Message = Mutagen.Bethesda.Skyrim.Message;
 using MessageBox = System.Windows.MessageBox;
+using MouseEventArgs = System.Windows.Input.MouseEventArgs;
+using Point = System.Windows.Point;
 
 namespace SharpKit.Windows.Data;
 
@@ -23,6 +27,9 @@ public partial class FormExplorer : Window
     private TreeItem? _currentFormType = null;
     
     public bool ResizeLock { get; set; } = true;
+
+    private Point _dragStart;
+    private object? _dragItem;
     
     public FormExplorer(PluginFileManager pfm, EditorProvider edp, WindowPosConfigManager wpcm)
     {
@@ -238,5 +245,33 @@ public partial class FormExplorer : Window
             
             manager.ShowForEdit(updatedInstance);
         }
+    }
+
+    private void DataGrid_OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var row = WpfUtil.FindVisualParent<DataGridRow>(e.OriginalSource as DependencyObject);
+        _dragStart = e.GetPosition((DataGrid)sender);
+
+        
+        _dragItem = (row?.Item is TreeRowItem item) ? item.Instance : null; 
+    }
+
+    private void DataGrid_OnPreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _dragItem is null)
+            return;
+
+        var position = e.GetPosition((DataGrid)sender);
+        
+        if (Math.Abs(position.X - _dragStart.X)
+            < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(position.Y - _dragStart.Y)
+            < SystemParameters.MinimumVerticalDragDistance)
+            return;
+
+        var item = _dragItem;
+        _dragItem = null;
+
+        DragDrop.DoDragDrop((DependencyObject)sender, new DataObject(typeof(object), item), DragDropEffects.Copy | DragDropEffects.Move);
     }
 }

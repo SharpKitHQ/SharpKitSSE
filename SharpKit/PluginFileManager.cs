@@ -44,6 +44,8 @@ public class PluginFileManager : IDisposable
     public static Lazy<List<IKeywordGetter>?> Keywords { get; set; } = new(() => null);
 
     public static Lazy<List<ITextureSetGetter>?> TextureSets { get; set; } = new(() => null);
+
+    public static Lazy<List<IArmorAddonGetter>?> ArmorAddons { get; set; } = new(() => null);
     
     public PluginFileManager(ILogger<PluginFileManager> log)
     {
@@ -57,6 +59,7 @@ public class PluginFileManager : IDisposable
         Worldspaces = new(() => _dependencies?.SelectMany(d => d.Worldspaces).ToList() ?? []);
         Keywords = new(() => _dependencies?.SelectMany(d => d.Keywords).ToList() ?? []);
         TextureSets = new(() => _dependencies?.SelectMany(d => d.TextureSets).ToList() ?? []);
+        ArmorAddons = new(() => _dependencies?.SelectMany(d => d.ArmorAddons).ToList() ?? []);
         
         _log = log;
         _env = GameEnvironment.Typical.Skyrim(SkyrimRelease.SkyrimSE);

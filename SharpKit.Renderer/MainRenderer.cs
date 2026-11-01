@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
 using BCnEncoder.Decoder;
+using BCnEncoder.Shared;
 using BCnEncoder.Shared.ImageFiles;
 using Microsoft.Extensions.Logging;
 using Mutagen.Bethesda;
@@ -1186,46 +1187,96 @@ public sealed class MainRenderer : IDisposable
         using (stream)
         {
             var dds = DdsFile.Load(stream);
-            var decoded = new BcDecoder().Decode2D(dds);
-            var decodedPixels = decoded.Span;
-            if (decodedPixels.Width <= 0 || decodedPixels.Height <= 0)
+            var decoder = new BcDecoder();
+            var compressionFormat = decoder.GetFormat(dds);
+            if (compressionFormat is CompressionFormat.Bc6U or CompressionFormat.Bc6S)
             {
-                _log.LogWarning("Texture {TexturePath} has invalid dimensions", relativePath);
-                _unavailableTexturePaths.Add(textureRelativePath);
-                return;
-            }
-
-            var width = decodedPixels.Width;
-            var height = decodedPixels.Height;
-            var pixels = new byte[checked(width * height * 4)];
-            for (var y = 0; y < height; y++)
-            {
-                for (var x = 0; x < width; x++)
+                var decoded = decoder.DecodeHdr2D(dds);
+                var decodedPixels = decoded.Span;
+                if (decodedPixels.Width <= 0 || decodedPixels.Height <= 0)
                 {
-                    var pixel = decodedPixels[y, x];
-                    var offset = (y * width + x) * 4;
-                    pixels[offset] = pixel.r;
-                    pixels[offset + 1] = pixel.g;
-                    pixels[offset + 2] = pixel.b;
-                    pixels[offset + 3] = pixel.a;
+                    _log.LogWarning("Texture {TexturePath} has invalid dimensions", relativePath);
+                    _unavailableTexturePaths.Add(textureRelativePath);
+                    return;
+                }
+
+                var width = decodedPixels.Width;
+                var height = decodedPixels.Height;
+                var pixels = new System.Half[checked(width * height * 4)];
+                for (var y = 0; y < height; y++)
+                {
+                    for (var x = 0; x < width; x++)
+                    {
+                        var pixel = decodedPixels[y, x];
+                        var offset = (y * width + x) * 4;
+                        pixels[offset] = (System.Half)pixel.r;
+                        pixels[offset + 1] = (System.Half)pixel.g;
+                        pixels[offset + 2] = (System.Half)pixel.b;
+                        pixels[offset + 3] = (System.Half)1;
+                    }
+                }
+
+                var description = new Texture2DDescription
+                {
+                    Width = (uint)width, Height = (uint)height, MipLevels = 1, ArraySize = 1,
+                    Format = Format.R16G16B16A16_Float, SampleDescription = new SampleDescription(1, 0),
+                    Usage = ResourceUsage.Immutable, BindFlags = BindFlags.ShaderResource
+                };
+                unsafe
+                {
+                    fixed (System.Half* textureData = pixels)
+                    {
+                        var initialData = new SubresourceData((IntPtr)textureData, (uint)(width * 8), (uint)(pixels.Length * sizeof(System.Half)));
+                        var texture = _device!.CreateTexture2D(description, [initialData]);
+                        var view = _device.CreateShaderResourceView(texture);
+                        _textureCache.Add(textureRelativePath, (texture, view));
+                        _context.PSSetShaderResource(slot, view);
+                    }
                 }
             }
-
-            var description = new Texture2DDescription
+            else
             {
-                Width = (uint)width, Height = (uint)height, MipLevels = 1, ArraySize = 1,
-                Format = Format.R8G8B8A8_UNorm, SampleDescription = new SampleDescription(1, 0),
-                Usage = ResourceUsage.Immutable, BindFlags = BindFlags.ShaderResource
-            };
-            unsafe
-            {
-                fixed (byte* textureData = pixels)
+                var decoded = decoder.Decode2D(dds);
+                var decodedPixels = decoded.Span;
+                if (decodedPixels.Width <= 0 || decodedPixels.Height <= 0)
                 {
-                    var initialData = new SubresourceData((IntPtr)textureData, (uint)(width * 4), (uint)pixels.Length);
-                    var texture = _device!.CreateTexture2D(description, [initialData]);
-                    var view = _device.CreateShaderResourceView(texture);
-                    _textureCache.Add(textureRelativePath, (texture, view));
-                    _context.PSSetShaderResource(slot, view);
+                    _log.LogWarning("Texture {TexturePath} has invalid dimensions", relativePath);
+                    _unavailableTexturePaths.Add(textureRelativePath);
+                    return;
+                }
+
+                var width = decodedPixels.Width;
+                var height = decodedPixels.Height;
+                var pixels = new byte[checked(width * height * 4)];
+                for (var y = 0; y < height; y++)
+                {
+                    for (var x = 0; x < width; x++)
+                    {
+                        var pixel = decodedPixels[y, x];
+                        var offset = (y * width + x) * 4;
+                        pixels[offset] = pixel.r;
+                        pixels[offset + 1] = pixel.g;
+                        pixels[offset + 2] = pixel.b;
+                        pixels[offset + 3] = pixel.a;
+                    }
+                }
+
+                var description = new Texture2DDescription
+                {
+                    Width = (uint)width, Height = (uint)height, MipLevels = 1, ArraySize = 1,
+                    Format = Format.R8G8B8A8_UNorm, SampleDescription = new SampleDescription(1, 0),
+                    Usage = ResourceUsage.Immutable, BindFlags = BindFlags.ShaderResource
+                };
+                unsafe
+                {
+                    fixed (byte* textureData = pixels)
+                    {
+                        var initialData = new SubresourceData((IntPtr)textureData, (uint)(width * 4), (uint)pixels.Length);
+                        var texture = _device!.CreateTexture2D(description, [initialData]);
+                        var view = _device.CreateShaderResourceView(texture);
+                        _textureCache.Add(textureRelativePath, (texture, view));
+                        _context.PSSetShaderResource(slot, view);
+                    }
                 }
             }
         }

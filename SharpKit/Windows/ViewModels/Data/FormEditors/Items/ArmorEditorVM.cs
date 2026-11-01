@@ -23,19 +23,27 @@ public partial class ArmorEditorVM : ObservableObject
     [ObservableProperty] public partial IModelGetter? WorldModelMale { get; set; }
     
     [ObservableProperty] public partial IModelGetter? WorldModelFemale { get; set; }
-    
-    [ObservableProperty] public partial ObservableCollection<IKeywordGetter> Keywords { get; set; }
+
+    [ObservableProperty] public partial ObservableCollection<IKeywordGetter> Keywords { get; set; } = [];
+
+    [ObservableProperty] public partial ObservableCollection<IArmorAddonGetter> Armature { get; set; } = [];
     
     [ObservableProperty] public partial uint BipedFlags { get; set; }
     
     [ObservableProperty] public partial bool IsPlayable { get; set; }
     
-    public Lazy<List<IObjectEffectGetter>?> Enchantments { get; private init; } = PluginFileManager.Enchantments;
-    public Lazy<List<IArmorGetter>?> Armors { get; private init; } = PluginFileManager.Armors;
-    public Lazy<List<IEquipTypeGetter>?> EquipTypes { get; private init; } = PluginFileManager.EquipTypes;
-    public Lazy<List<IImpactDataSetGetter>?> BashDatas { get; private init; } = PluginFileManager.BashDatas;
-    public Lazy<List<IMaterialTypeGetter>?> BlockMaterials { get; private init; } = PluginFileManager.BlockMaterials;
-    public Lazy<List<IRaceGetter>?> Races { get; private init; } = PluginFileManager.Races;
+    [ObservableProperty] public partial ObservableCollection<IObjectEffectGetter>? Enchantments { get; set; }
+    
+    [ObservableProperty] public partial ObservableCollection<IArmorGetter>? Armors { get; set; }
+    
+    [ObservableProperty] public partial ObservableCollection<IEquipTypeGetter>? EquipTypes { get; set; }
+    
+    [ObservableProperty] public partial ObservableCollection<IImpactDataSetGetter>? BashDatas { get; set; }
+    
+    [ObservableProperty] public partial ObservableCollection<IMaterialTypeGetter>? BlockMaterials { get; set; }
+    
+    [ObservableProperty] public partial ObservableCollection<IRaceGetter>? Races { get; set; }
+    
 
     public ArmorType[] ArmorTypes { get; private init; } = Enum.GetValues<ArmorType>();
 }

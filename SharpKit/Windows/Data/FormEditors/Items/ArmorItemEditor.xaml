@@ -31,7 +31,7 @@
             <TextBox Grid.Column="1" Grid.Row="2" Margin="0, 5, 0, 0" Text="{Binding LocalCopy.Value}" />
             
             <Label Grid.Column="0" Grid.Row="3" HorizontalAlignment="Right">Enchanting</Label>
-            <ComboBox Grid.Column="1" Grid.Row="3" Margin="0, 5, 0, 0" SelectedItem="{Binding ObjectEffect}" ItemsSource="{Binding Enchantments.Value}">
+            <ComboBox Grid.Column="1" Grid.Row="3" Margin="0, 5, 0, 0" SelectedItem="{Binding ObjectEffect}" ItemsSource="{Binding Enchantments}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding EditorID}"></TextBlock>
@@ -40,7 +40,7 @@
             </ComboBox>
             
             <Label Grid.Column="0" Grid.Row="4" HorizontalAlignment="Right">Template Armor</Label>
-            <ComboBox Grid.Column="1" Grid.Row="4" Margin="0, 5, 0, 0" ItemsSource="{Binding Armors.Value}" SelectedItem="{Binding TemplateArmor}">
+            <ComboBox Grid.Column="1" Grid.Row="4" Margin="0, 5, 0, 0" ItemsSource="{Binding Armors}" SelectedItem="{Binding TemplateArmor}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding EditorID}"></TextBlock>
@@ -55,10 +55,10 @@
             </Grid>
             
             <Label Grid.Column="0" Grid.Row="6" HorizontalAlignment="Right">Armor Rating</Label>
-            <TextBox Grid.Column="1" Grid.Row="6" Margin="0, 5, 0, 0" Text="{Binding ArmorRating}" />
+            <TextBox Grid.Column="1" Grid.Row="6" Margin="0, 5, 0, 0" Text="{Binding LocalCopy.ArmorRating}" />
             
             <Label Grid.Column="0" Grid.Row="7" HorizontalAlignment="Right">Equip Type</Label>
-            <ComboBox Grid.Column="1" Grid.Row="7" ItemsSource="{Binding EquipTypes.Value}" SelectedItem="{Binding EquipType}" Margin="0, 5, 0, 0">
+            <ComboBox Grid.Column="1" Grid.Row="7" ItemsSource="{Binding EquipTypes}" SelectedItem="{Binding EquipType}" Margin="0, 5, 0, 0">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding EditorID}"></TextBlock>
@@ -67,7 +67,7 @@
             </ComboBox>
             
             <Label Grid.Column="0" Grid.Row="8" HorizontalAlignment="Right">Block Bash Impact Data Set</Label>
-            <ComboBox Grid.Column="1" Grid.Row="8" Margin="0, 5, 0, 0" ItemsSource="{Binding BashDatas.Value}" SelectedItem="{Binding BashImpactData}">
+            <ComboBox Grid.Column="1" Grid.Row="8" Margin="0, 5, 0, 0" ItemsSource="{Binding BashDatas}" SelectedItem="{Binding BashImpactData}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding EditorID}"></TextBlock>
@@ -76,7 +76,7 @@
             </ComboBox>
             
             <Label Grid.Column="0" Grid.Row="9" HorizontalAlignment="Right">Alternate Block Material</Label>
-            <ComboBox Grid.Column="1" Grid.Row="9" Margin="0, 5, 0, 0" ItemsSource="{Binding BlockMaterials.Value}" SelectedItem="{Binding BlockMaterial}">
+            <ComboBox Grid.Column="1" Grid.Row="9" Margin="0, 5, 0, 0" ItemsSource="{Binding BlockMaterials}" SelectedItem="{Binding BlockMaterial}">
                 <ComboBox.ItemTemplate>
                     <DataTemplate>
                         <TextBlock Text="{Binding EditorID}"></TextBlock>
@@ -114,10 +114,10 @@
         <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*" RowDefinitions="Auto,*" Margin="0, 0, 10, 0">
             <StackPanel Orientation="Vertical" Grid.Row="0">
                 <Label>Race</Label>
-                <ComboBox ItemsSource="{Binding Races.Value}" SelectedItem="{Binding Race}">
+                <ComboBox ItemsSource="{Binding Races}" SelectedItem="{Binding Race}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding EditorID}"></TextBlock>
+                            <TextBlock Text="{Binding EditorID}" />
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
@@ -178,17 +178,40 @@
             </GroupBox>
             
             <Label Grid.Row="2">Models</Label>
-            <ListBox Grid.Row="3"></ListBox>
+            <ListBox 
+                Grid.Row="3" 
+                ItemsSource="{Binding Armature}" 
+                SelectionMode="Single" 
+                x:Name="ArmorAddonsList" 
+                AllowDrop="True"
+                DragEnter="ArmorAddonsList_OnDragEnter"
+                DragOver="ArmorAddonsList_OnDragOver"
+                Drop="ArmorAddonsList_OnDrop"
+                MouseDoubleClick="ArmorAddonsList_OnMouseDoubleClick">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding EditorID}" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+                <ListBox.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="Add" Click="ArmorAddon_Add_OnClick" />
+                        <MenuItem Header="Delete" Click="ArmorAddon_Delete_OnClick" />
+                    </ContextMenu>
+                </ListBox.ContextMenu>
+            </ListBox>
         </Grid>
         
-        <Grid Grid.Column="3" RowDefinitions="Auto,*,Auto,*,*">
+        <Grid Grid.Column="3" RowDefinitions="Auto,*,*,*">
             <Label Grid.Row="0">Description</Label>
-            <TextBox Grid.Row="1" Margin="0, 5, 0, 0" />
-            
-            <Label Grid.Row="2" Margin="0, 5, 0, 0">Keywords</Label>
-            <misc:KeywordListEditor Grid.Row="3" ItemsSource="{Binding Keywords, Mode=TwoWay}" />
-            
-            <misc:PapyrusScriptList Grid.Row="4" Margin="0, 5, 0, 0" />
+            <TextBox TextWrapping="Wrap" Grid.Row="1" Margin="0, 5, 0, 0" Text="{Binding LocalCopy.Description, Converter={StaticResource TransStringConv}}" />
+            <misc:KeywordListEditor Grid.Row="2" ItemsSource="{Binding Keywords, Mode=TwoWay}" Margin="0, 5, 0, 0" />
+            <misc:PapyrusScriptList Grid.Row="3" Margin="0, 5, 0, 0" />
         </Grid>
+        
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0, 10, 0, 0">
+            <Button Margin="0, 0, 10, 0" IsDefault="True" Click="Ok_OnClick">OK</Button>
+            <Button IsCancel="True" Click="Cancel_OnClick">Cancel</Button>
+        </StackPanel>
     </Grid>
 </util:RecordEditorWindow>

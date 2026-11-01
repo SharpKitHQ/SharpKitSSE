@@ -6,7 +6,7 @@ using SharpKit.Util;
 namespace SharpKit.Data.RecordManagers;
 
 [RecordManager(typeof(IArmor))]
-public class ArmorRecordManager(PluginFileManager pfm, EditorProvider ep) : IRecordManager
+public class ArmorRecordManager(PluginFileManager pfm, EditorProvider ep, MainWindow main) : IRecordManager
 {
     public void ShowForEdit(object recordInstance)
     {
@@ -18,7 +18,7 @@ public class ArmorRecordManager(PluginFileManager pfm, EditorProvider ep) : IRec
             throw new Exception("No editor found for IArmorGetter");
 
         editor.Closed += OnEditorClosed;
-        editor.Show();
+        editor.Show(main);
     }
 
     public void ShowForNew()
@@ -28,7 +28,7 @@ public class ArmorRecordManager(PluginFileManager pfm, EditorProvider ep) : IRec
             throw new Exception("No editor found for IArmorGetter");
 
         editor.Closed += OnEditorClosed;
-        editor.Show();
+        editor.Show(main);
     }
     
     private void OnEditorClosed(object? sender, EditorWindowEventArgs<IArmorGetter> args)
@@ -43,8 +43,6 @@ public class ArmorRecordManager(PluginFileManager pfm, EditorProvider ep) : IRec
         var existing = pfm.GetActiveMod()?.Armors.GetOrAddAsOverride(item);
 
         if (existing is null) return;
-        
-        
-        
+        existing.DeepCopyIn(item, out _, new Armor.TranslationMask(defaultOn: true));
     }
 }

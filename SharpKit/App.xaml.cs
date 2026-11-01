@@ -13,6 +13,7 @@ using SharpKit.Data;
 using Application = System.Windows.Application;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
 using MessageBox = System.Windows.MessageBox;
+using Point = System.Windows.Point;
 
 namespace SharpKit;
 
