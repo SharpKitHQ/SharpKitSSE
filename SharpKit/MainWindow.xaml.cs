@@ -65,6 +65,7 @@ public partial class MainWindow : Window
             {
                 var activeFile = _pfm.GetActiveFileName();
                 if (activeFile is null) return;
+                _vm.Title = $"SharpKit [{activeFile}]";
                 OnPluginLoad();
             }
         });
