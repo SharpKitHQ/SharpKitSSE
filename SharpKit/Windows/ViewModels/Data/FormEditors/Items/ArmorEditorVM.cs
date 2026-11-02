@@ -43,6 +43,8 @@ public partial class ArmorEditorVM : ObservableObject
     [ObservableProperty] public partial ObservableCollection<IMaterialTypeGetter>? BlockMaterials { get; set; }
     
     [ObservableProperty] public partial ObservableCollection<IRaceGetter>? Races { get; set; }
+
+    [ObservableProperty] public partial ObservableCollection<IScriptEntryGetter>? Scripts { get; set; }
     
 
     public ArmorType[] ArmorTypes { get; private init; } = Enum.GetValues<ArmorType>();

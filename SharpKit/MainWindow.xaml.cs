@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
@@ -33,6 +34,20 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         DataContext = _vm;
+
+        pfm.PluginLoaded += filename =>
+        {
+            _vm.OpenedPluginPath = filename;
+            _vm.SavingEnabled = true;
+            _vm.PluginLoaded = true;
+            _vm.Title = $"SharpKit [{Path.GetFileName(filename)}]";
+        };
+
+        pfm.PluginCreated += name =>
+        {
+            _vm.PluginLoaded = true;
+            _vm.Title = $"SharpKit [{name}]";
+        };
         
         _vm.OpenDataWindow = new RelayCommand(() =>
         {
@@ -41,7 +56,6 @@ public partial class MainWindow : Window
             {
                 var activeFile = _pfm.GetActiveFileName();
                 if (activeFile is null) return;
-                _vm.Title = $"SharpKit [{activeFile}]";
                 OnPluginLoad();
             }
         });

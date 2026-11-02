@@ -34,7 +34,8 @@
             <MenuItem Header="_File">
                 <MenuItem Header="_Data..." Click="File_Data_OnClick" />
                 <Separator />
-                <MenuItem Header="_Save" />
+                <MenuItem Header="_Save" IsEnabled="{Binding SavingEnabled}" />
+                <MenuItem Header="Save _As..." />
             </MenuItem>
             <MenuItem Header="_Edit"></MenuItem>
             <MenuItem Header="_View"></MenuItem>

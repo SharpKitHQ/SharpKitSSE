@@ -47,6 +47,10 @@ public class PluginFileManager : IDisposable
 
     public static Lazy<List<IArmorAddonGetter>?> ArmorAddons { get; set; } = new(() => null);
     
+    public event Action<string>? PluginLoaded;
+
+    public event Action<string>? PluginCreated;
+    
     public PluginFileManager(ILogger<PluginFileManager> log)
     {
         Enchantments = new(() => _dependencies?.SelectMany(d => d.ObjectEffects).ToList() ?? []);
@@ -149,6 +153,7 @@ public class PluginFileManager : IDisposable
 
             _dependencies = GetActiveModDependencies();
             
+            PluginCreated?.Invoke(name);
             return _mod;
         }
         finally
@@ -241,6 +246,7 @@ public class PluginFileManager : IDisposable
             progress?.Report("Parsing plugin dependencies...");
             _dependencies = GetActiveModDependencies();
             
+            PluginLoaded?.Invoke(path);
             return _mod;
         }
         finally

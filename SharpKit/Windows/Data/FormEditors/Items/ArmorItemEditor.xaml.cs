@@ -59,6 +59,8 @@ public partial class ArmorItemEditor : RecordEditorWindow<IArmorGetter>
         if(armor.BodyTemplate?.FirstPersonFlags is not null)
             _vm.BipedFlags = (uint)armor.BodyTemplate?.FirstPersonFlags!;
 
+        _vm.Scripts = [.. armor.VirtualMachineAdapter?.Scripts ?? []];
+
         _vm.Keywords = [.. armor.Keywords?.Select(k => k.Resolve(pfm.GetEnv().LinkCache)).ToList() ?? []];
 
         _vm.WorldModelMale = armor.WorldModel?.Male?.Model;
@@ -171,6 +173,9 @@ public partial class ArmorItemEditor : RecordEditorWindow<IArmorGetter>
         _vm.Armature.ForEach(ar => res.Armature.Add(ar));
         
         res.BodyTemplate?.FirstPersonFlags = (BipedObjectFlag)_vm.BipedFlags;
+        
+        res.VirtualMachineAdapter?.Scripts.Clear();
+        _vm.Scripts?.ForEach(sc => res.VirtualMachineAdapter?.Scripts.Add(sc.DeepCopy()));
         
         if (_vm.IsPlayable) res.MajorFlags &= ~Armor.MajorFlag.NonPlayable;
 

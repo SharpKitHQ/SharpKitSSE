@@ -11,7 +11,7 @@
         WindowStyle="None"
         WindowStartupLocation="CenterScreen">
     <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-        <Label FontSize="30" FontWeight="Bold">SharpKit v1.0.0</Label>
+        <TextBlock FontSize="30" FontWeight="Bold"><Run>SharpKit</Run> <Run x:Name="VersionString" /></TextBlock>
         <Label>Loading, please wait...</Label>
     </StackPanel>
 </Window>
