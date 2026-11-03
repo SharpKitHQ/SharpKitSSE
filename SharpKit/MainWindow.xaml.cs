@@ -22,8 +22,11 @@ public partial class MainWindow : Window
     private readonly PluginFileManager _pfm;
     private readonly EditorProvider _edp;
     private readonly WindowPosConfigManager _wpcm;
+    
+    private readonly CellEditor _cellEditor;
 
-    public MainWindow(IServiceProvider sp, ArgContainer args, MainWindowVM vm, PluginFileManager pfm, EditorProvider edp, WindowPosConfigManager wpcm)
+    public MainWindow(IServiceProvider sp, ArgContainer args, MainWindowVM vm, PluginFileManager pfm, EditorProvider edp, WindowPosConfigManager wpcm,
+        CellEditor cellEditor)
     {
         _sp = sp;
         _args = args;
@@ -31,6 +34,8 @@ public partial class MainWindow : Window
         _pfm = pfm;
         _edp = edp;
         _wpcm = wpcm;
+        _cellEditor = cellEditor;
+        
         InitializeComponent();
 
         DataContext = _vm;
@@ -104,11 +109,10 @@ public partial class MainWindow : Window
         cellExplorer.Owner = this;
         cellExplorer.ShowInTaskbar = false;
         cellExplorer.Show();
-
-        var cellEditor = _sp.GetRequiredService<CellEditor>();
-        cellEditor.Owner = this;
-        cellEditor.ShowInTaskbar = false;
-        cellEditor.Show();
+        
+        _cellEditor.Owner = this;
+        _cellEditor.ShowInTaskbar = false;
+        _cellEditor.Show();
         
         formExplorer.Left = ((Width / 3) * 2) - 10;
         formExplorer.Width = (Width / 3) - 10;
@@ -119,12 +123,27 @@ public partial class MainWindow : Window
         cellExplorer.Top = 50 + (Height / 2);
         cellExplorer.Height = (Height / 2) - 90;
         
-        cellEditor.Left = 10;
-        cellEditor.Width = ((Width / 3) * 2) - 20;
-        cellEditor.Top = 90;
-        cellEditor.Height = Height - 120;
+        _cellEditor.Left = 10;
+        _cellEditor.Width = ((Width / 3) * 2) - 20;
+        _cellEditor.Top = 90;
+        _cellEditor.Height = Height - 120;
 
         formExplorer.ResizeLock = false;
         cellExplorer.ResizeLock = false;
+    }
+
+    private void ToggleWireframe_OnClick(object sender, RoutedEventArgs e)
+    {
+        _vm.WireframeEnabled = !_vm.WireframeEnabled;
+        _cellEditor.ToggleWireframe(_vm.WireframeEnabled);
+    }
+
+    private void About_OnClick(object sender, RoutedEventArgs e)
+    {
+        new AboutWindow
+        {
+            Owner = this,
+            ShowInTaskbar = false
+        }.ShowDialog();
     }
 }

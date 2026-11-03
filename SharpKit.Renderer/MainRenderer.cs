@@ -45,6 +45,7 @@ public sealed class MainRenderer : IDisposable
     private ID3D11DepthStencilState? _transparentDepthState;
     private ID3D11BlendState? _alphaBlendState;
     private ID3D11RasterizerState? _rasterizerState;
+    private ID3D11RasterizerState? _wireframeRasterizerState;
     private ID3D11SamplerState? _diffuseSampler;
     private readonly Dictionary<string, (ID3D11Texture2D Texture, ID3D11ShaderResourceView View)> _textureCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, (ID3D11Texture2D Texture, ID3D11ShaderResourceView View)> _environmentTextureCache = new(StringComparer.OrdinalIgnoreCase);
@@ -57,6 +58,7 @@ public sealed class MainRenderer : IDisposable
     private bool _initialized;
     private bool _disposed;
     private bool _bulkLoading;
+    private bool _wireframeEnabled;
     private readonly object _sceneObjectsLock = new();
     private string? _dataFolderPath;
 
@@ -265,6 +267,13 @@ public sealed class MainRenderer : IDisposable
                 FrontCounterClockwise = true,
                 DepthClipEnable = true
             });
+            _wireframeRasterizerState = _device.CreateRasterizerState(new RasterizerDescription
+            {
+                FillMode = FillMode.Wireframe,
+                CullMode = _previewMode ? CullMode.None : CullMode.Back,
+                FrontCounterClockwise = true,
+                DepthClipEnable = true
+            });
             _alphaBlendState = _device.CreateBlendState(BlendDescription.NonPremultiplied);
 
             _initialized = true;
@@ -354,6 +363,15 @@ public sealed class MainRenderer : IDisposable
         {
             Render();
         }
+    }
+
+    public void SetWireframeMode(bool enabled)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        _wireframeEnabled = enabled;
+        if (_initialized)
+            _context!.RSSetState(_wireframeEnabled ? _wireframeRasterizerState : _rasterizerState);
     }
 
     private static bool IsXMarkerModel(string modelPath) =>
@@ -978,7 +996,7 @@ public sealed class MainRenderer : IDisposable
             float* blendFactor = stackalloc float[4];
             _context.OMSetBlendState(_alphaBlendState, blendFactor, uint.MaxValue);
         }
-        _context.RSSetState(_rasterizerState);
+        _context.RSSetState(_wireframeEnabled ? _wireframeRasterizerState : _rasterizerState);
 
         if (_indexCount > 0)
         {
@@ -1656,6 +1674,8 @@ public sealed class MainRenderer : IDisposable
         _alphaBlendState = null;
         _rasterizerState?.Dispose();
         _rasterizerState = null;
+        _wireframeRasterizerState?.Dispose();
+        _wireframeRasterizerState = null;
         _diffuseSampler?.Dispose();
         _diffuseSampler = null;
         foreach (var texture in _textureCache.Values)

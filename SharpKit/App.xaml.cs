@@ -95,6 +95,8 @@ public partial class App : Application
             MainWindow = mainWindow;
             mainWindow.Show();
 
+            mainWindow.Closed += (_, _) => Shutdown();
+            
             if (SystemInformation.TerminalServerSession)
             {
                 MessageBox.Show("You seem to be using remote desktop (Microsoft RDP, VNC, etc.).\n\nPlease keep in mind this is not fully supported and some features (especially the 3D window) might not work correctly.\n\nYou can disable this warning in the settings.", "Warning",  MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -105,14 +107,17 @@ public partial class App : Application
             Log.Fatal(ex, "Host terminated unexpectedly");
         }
     }
-
+    
     protected override async void OnExit(ExitEventArgs e)
     {
         try
         {
+            var cts = new CancellationTokenSource();
+            cts.CancelAfter(TimeSpan.FromSeconds(5));
+        
             if (_host is not null)
             {
-                await _host.StopAsync();
+                await _host.StopAsync(cts.Token);
                 _host.Dispose();
             }
         }
@@ -125,6 +130,5 @@ public partial class App : Application
             await Log.CloseAndFlushAsync();
             base.OnExit(e);
         }
-        
     }
 }

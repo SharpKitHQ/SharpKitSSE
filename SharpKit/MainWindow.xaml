@@ -45,7 +45,9 @@
             <MenuItem Header="_Gameplay"></MenuItem>
             <MenuItem Header="_Help"></MenuItem>
             <MenuItem Header="E_xtensions"></MenuItem>
-            <MenuItem Header="[_SharpKit]"></MenuItem>
+            <MenuItem Header="[_SharpKit]">
+                <MenuItem Header="_About" Click="About_OnClick" />
+            </MenuItem>
         </Menu>
         
         <ToolBarTray Grid.Row="1">
@@ -60,6 +62,9 @@
                 <Separator />
                 <Button><Image Source="/Resources/Icons/undo.png" /></Button>
                 <Button><Image Source="/Resources/Icons/redo.png" /></Button>
+                <Separator />
+                <ToggleButton IsThreeState="False" Click="ToggleWireframe_OnClick"><Image Source="/Resources/Icons/globe.png" ToolTip="Toggle Wireframe Mode" /></ToggleButton>>
+                <Button><Image Source="/Resources/Icons/bulb.png" ToolTip="Toggle Lighting" /></Button>
             </ToolBar>
         </ToolBarTray>
     </Grid>

@@ -3,15 +3,29 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:local="clr-namespace:SharpKit"
         mc:Ignorable="d"
-        Title="Splash" Height="200" Width="300"
-        SizeToContent="Height"
+        Title="Splash" Height="300" Width="600"
         ResizeMode="NoResize"
         WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
         WindowStartupLocation="CenterScreen">
-    <StackPanel Orientation="Vertical" VerticalAlignment="Center">
-        <TextBlock FontSize="30" FontWeight="Bold"><Run>SharpKit</Run> <Run x:Name="VersionString" /></TextBlock>
-        <Label>Loading, please wait...</Label>
-    </StackPanel>
+    <Border Background="#282828" CornerRadius="15" Padding="10">
+        <Grid ColumnDefinitions="*,*">
+            <Border CornerRadius="15" Grid.Column="0">
+                <Border.Background>
+                    <ImageBrush ImageSource="/Resources/Misc/Splash.png" Stretch="Fill" />
+                </Border.Background>
+            </Border>
+            
+            <Grid Grid.Column="1" Margin="20, 15, 0, 0" RowDefinitions="Auto,*,Auto">
+                <Grid ColumnDefinitions="Auto,*" Grid.Row="0">
+                    <Image Source="/Resources/Misc/icon_mid.png" Height="64" Width="64" HorizontalAlignment="Left" Grid.Column="0" />
+                    <TextBlock Margin="10, 0, 0, 0" Foreground="White" FontSize="30" FontWeight="Black" Grid.Column="1" VerticalAlignment="Center">SharpKit</TextBlock>
+                </Grid>
+                <TextBlock Foreground="White" Grid.Row="1" VerticalAlignment="Center"><Run FontSize="18">Version</Run> <Run FontSize="18" x:Name="VersionString" /></TextBlock>
+                <TextBlock Foreground="White" Grid.Row="2" Margin="0, 0, 0, 10">Loading, please wait...</TextBlock>
+            </Grid>
+        </Grid>
+    </Border>
 </Window>

@@ -11,7 +11,14 @@
         <SelfContained>false</SelfContained>
         <RuntimeIdentifier>win-x64</RuntimeIdentifier>
         <Version>0.0.1-alpha.2</Version>
+        <ApplicationIcon>Resources\Misc\icon.ico</ApplicationIcon>
     </PropertyGroup>
+
+    <ItemGroup>
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="Namespace" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="ClassName" />
+        <CompilerVisibleItemMetadata Include="AdditionalFiles" MetadataName="FieldName" />
+    </ItemGroup>
 
     <ItemGroup>
       <PackageReference Include="ArgsParser" Version="6.1.1" />
@@ -37,7 +44,25 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\EmbeddedTextGenerator\EmbeddedTextGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
       <ProjectReference Include="..\SharpKit.Renderer\SharpKit.Renderer.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Include="Resources\About.txt" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <AdditionalFiles Include="Resources/About.txt">
+            <Namespace>SharpKit.Generated</Namespace>
+            <ClassName>AboutFile</ClassName>
+            <FieldName>AboutText</FieldName>
+        </AdditionalFiles>
+
+        <AdditionalFiles Include="../THIRD-PARTY-NOTICES.md">
+            <Namespace>SharpKit.Generated</Namespace>
+            <ClassName>AboutFile</ClassName>
+            <FieldName>ThirdPartyNotices</FieldName>
+        </AdditionalFiles>
+    </ItemGroup>
 </Project>

@@ -33,6 +33,11 @@ public partial class CellEditor : Window
         Closed += OnClosed;
         _panel.SizeChanged += OnPanelSizeChanged;
     }
+
+    public void ToggleWireframe(bool enabled)
+    {
+        _renderer.SetWireframeMode(enabled);
+    }
     
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
