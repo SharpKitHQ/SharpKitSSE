@@ -16,5 +16,5 @@ public partial class MainWindowVM : ObservableObject
     [ObservableProperty] public partial string? OpenedPluginPath { get; set; }
 
     [ObservableProperty] public partial bool WireframeEnabled { get; set; } = false;
-
+    
 }
