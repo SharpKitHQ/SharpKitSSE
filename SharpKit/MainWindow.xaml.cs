@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using SharpKit.Data;
-using SharpKit.Exceptions;
 using SharpKit.Reflection;
 using SharpKit.Util;
 using SharpKit.Windows;
