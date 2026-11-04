@@ -180,7 +180,7 @@ public partial class DataFileSelectorWindow : Window
 
                 return;
             }
-
+            
             DialogResult = true;
             Close();
         };

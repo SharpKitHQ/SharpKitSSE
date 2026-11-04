@@ -275,7 +275,7 @@ public class PluginFileManager : IDisposable
         {
             if (_mod is null)
                 throw new NoActiveFileException();
-
+            
             var outputPath = Path.Combine(_dataPath, _mod.ModKey.FileName);
 
             _log.LogInformation("Writing plugin {Plugin} to {Path}", _mod.ModKey.FileName, outputPath);

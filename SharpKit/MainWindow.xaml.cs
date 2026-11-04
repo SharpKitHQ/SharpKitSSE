@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using SharpKit.Data;
+using SharpKit.Exceptions;
 using SharpKit.Reflection;
 using SharpKit.Util;
 using SharpKit.Windows;
@@ -43,6 +44,7 @@ public partial class MainWindow : Window
         pfm.PluginLoaded += filename =>
         {
             _vm.OpenedPluginPath = filename;
+            Log.Debug("OpenedPluginPath: {Path}", filename);
             _vm.SavingEnabled = true;
             _vm.PluginLoaded = true;
             _vm.Title = $"SharpKit [{Path.GetFileName(filename)}]";
@@ -50,7 +52,9 @@ public partial class MainWindow : Window
 
         pfm.PluginCreated += name =>
         {
+            _vm.OpenedPluginPath = Path.Combine(_pfm.GetEnv().DataFolderPath, name);
             _vm.PluginLoaded = true;
+            _vm.SavingEnabled = true;
             _vm.Title = $"SharpKit [{name}]";
         };
         
@@ -145,5 +149,20 @@ public partial class MainWindow : Window
             Owner = this,
             ShowInTaskbar = false
         }.ShowDialog();
+    }
+
+    private async void File_Save_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (!_vm.PluginLoaded)
+            return;
+
+        try
+        {
+            await _pfm.SaveMod();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Could not save");
+        }
     }
 }
